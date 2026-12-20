@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: task-postgres
+    env_file:
+      - .env
+    volumes:
+      - task-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - task-network
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: task-management-api:2.0
+    container_name: task-api
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+      - task-network
+
+volumes:
+  task-postgres-data:
+    external: true
+    name: task-postgres-data
+
+networks:
+  task-network:
+    external: true
+    name: task-network
