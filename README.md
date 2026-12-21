@@ -42,3 +42,88 @@ task-management-api/
 ├── docker-compose.yml
 ├── mvnw
 └── pom.xml
+```
+
+## Configuration
+
+Copy the example environment file and configure your database credentials:
+
+```bash
+cp .env.example .env
+```
+
+The `.env` file is excluded from Git.
+
+## Docker Deployment
+
+Create the external network and persistent volume:
+
+```bash
+docker network create task-network
+docker volume create task-postgres-data
+```
+
+Build and start the application:
+
+```bash
+docker compose up -d --build
+```
+
+Check containers and logs:
+
+```bash
+docker compose ps
+docker compose logs -f api
+```
+
+## API Endpoints
+
+Base URL: `http://localhost:8080`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | /api/tasks | Create a task |
+| GET | /api/tasks | Retrieve all tasks |
+| GET | /api/tasks/{id} | Retrieve a task |
+| PUT | /api/tasks/{id} | Update a task |
+| DELETE | /api/tasks/{id} | Delete a task |
+
+## Health Check
+
+`http://localhost:8080/actuator/health`
+
+## Docker Image Optimisation
+
+The runtime was changed from the standard Java 21 JRE image to Java 21 JRE Alpine.
+
+| Version | Image disk usage |
+|---|---:|
+| 2.0 | 565 MB |
+| 3.0 | 403 MB |
+
+**Reduction: 162 MB (approximately 28.7%).**
+
+The final container runs as the non-root user `appuser`.
+
+## Database Persistence
+
+PostgreSQL data is stored in the named Docker volume `task-postgres-data` and persists across container restarts.
+
+## Stop the Application
+
+```bash
+docker compose down
+```
+
+This stops the containers without deleting the persistent database volume.
+
+## Technologies
+
+- Java 21
+- Spring Boot
+- Spring Data JPA
+- PostgreSQL 16
+- Maven
+- Docker and Docker Compose
+- Spring Boot Actuator
+- Linux

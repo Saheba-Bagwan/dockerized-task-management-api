@@ -7,14 +7,12 @@ COPY src ./src
 
 RUN mvn -B clean package -DskipTests
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/* \
-    && useradd -r -u 1001 appuser
+RUN apk add --no-cache curl \
+    && adduser -S -u 1001 appuser
 
 COPY --from=builder /build/target/task-management-api-0.0.1-SNAPSHOT.jar app.jar
 
